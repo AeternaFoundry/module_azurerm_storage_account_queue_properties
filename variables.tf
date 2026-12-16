@@ -75,6 +75,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.storage_account_queue_properties : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.storage_account_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_account_queue_properties : (
         v.cors_rule == null || alltrue([for item in v.cors_rule : (alltrue([for x in item.allowed_origins : length(x) > 0]))])
       )
     ])
@@ -86,7 +94,7 @@ EOT
         v.cors_rule == null || alltrue([for item in v.cors_rule : (alltrue([for x in item.allowed_methods : contains(["DELETE", "GET", "HEAD", "MERGE", "POST", "OPTIONS", "PUT"], x)]))])
       )
     ])
-    error_message = "must be one of: DELETE, GET, HEAD, MERGE, POST, OPTIONS, PUT"
+    error_message = "must be one of: \"DELETE\", \"GET\", \"HEAD\", \"MERGE\", \"POST\", \"OPTIONS\", \"PUT\""
   }
   validation {
     condition = alltrue([
@@ -144,6 +152,5 @@ EOT
     ])
     error_message = "must be between 1 and 365"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
